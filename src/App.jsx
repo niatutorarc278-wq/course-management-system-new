@@ -29,8 +29,8 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<AppLayout />}>
-              {/* Default Redirect */}
-              <Route index element={<Navigate to="/admin/dashboard" replace />} />
+              {/* Default Redirect to User Courses */}
+              <Route index element={<Navigate to="/courses" replace />} />
 
               {/* User Panel Routes */}
               <Route path="courses" element={<CourseCatalogPage />} />

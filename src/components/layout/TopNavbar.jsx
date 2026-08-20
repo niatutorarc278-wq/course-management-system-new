@@ -27,9 +27,9 @@ export const TopNavbar = ({ onToggleSidebar }) => {
     const nextPanel = activePanel === 'admin' ? 'user' : 'admin';
     switchPanel(nextPanel);
     if (nextPanel === 'user') {
-      navigate('/user/courses');
-    } else {
       navigate('/courses');
+    } else {
+      navigate('/admin/dashboard');
     }
   };
 
@@ -75,7 +75,7 @@ export const TopNavbar = ({ onToggleSidebar }) => {
         {/* Right Side Controls */}
         <div className="flex items-center gap-2 sm:gap-4">
           {/* Panel Switcher Button */}
-          {/* <button
+          <button
             onClick={handlePanelToggle}
             className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
               activePanel === 'admin'
@@ -94,7 +94,7 @@ export const TopNavbar = ({ onToggleSidebar }) => {
                 <span>User View</span>
               </>
             )}
-          </button> */}
+          </button>
 
           {/* Theme Toggle Button */}
             <button
