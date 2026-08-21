@@ -19,6 +19,7 @@ import {
   MessageSquare,
   Share2,
   Heart,
+  ExternalLink,
   Volume2,
   Maximize2,
   RotateCcw
@@ -32,10 +33,19 @@ export const CourseDetailPage = () => {
   const [activeTab, setActiveTab] = useState('curriculum'); // 'overview' | 'curriculum' | 'instructor' | 'reviews'
   const [completedLessons, setCompletedLessons] = useState(['1-0']); // sectionIndex-lessonIndex
   const [isPlayingVideo, setIsPlayingVideo] = useState(false);
-  const [videoProgress, setVideoProgress] = useState(35);
   const [isSaved, setIsSaved] = useState(false);
 
   const course = courses.find((c) => c.id === id) || courses[0];
+
+  const getYouTubeEmbedUrl = (url) => {
+    if (!url) return 'https://www.youtube.com/embed/SqcY0GlETPk';
+    if (url.includes('embed/')) return url;
+    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+    const match = url.match(regExp);
+    return (match && match[2].length === 11) ? `https://www.youtube.com/embed/${match[2]}` : url;
+  };
+
+  const embedUrl = getYouTubeEmbedUrl(course.youtubeUrl);
 
   const toggleLesson = (sectionIdx, lessonIdx) => {
     const key = `${sectionIdx}-${lessonIdx}`;
@@ -152,53 +162,55 @@ export const CourseDetailPage = () => {
           </div>
         </div>
 
-        {/* Right 1 Col: Video Player / Checkout Panel */}
+        {/* Right 1 Col: Embedded YouTube Player / Checkout Panel */}
         <div className="flex flex-col justify-between p-6 rounded-3xl bg-slate-900 text-white dark:bg-slate-950 border border-slate-800 shadow-xl space-y-6">
-          {/* Interactive Preview Canvas */}
-          <div className="relative h-48 rounded-2xl overflow-hidden group bg-slate-950 border border-slate-800">
-            <img
-              src={course.thumbnail}
-              alt={course.title}
-              className={`w-full h-full object-cover transition-opacity duration-300 ${
-                isPlayingVideo ? 'opacity-30' : 'opacity-80 group-hover:opacity-60'
-              }`}
-            />
+          {/* Interactive YouTube Preview Frame / Canvas */}
+          <div className="relative h-52 rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 group">
+            {isPlayingVideo ? (
+              <iframe
+                src={`${embedUrl}?autoplay=1`}
+                title={`${course.title} Preview`}
+                className="w-full h-full border-0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            ) : (
+              <>
+                <img
+                  src={course.thumbnail}
+                  alt={course.title}
+                  className="w-full h-full object-cover opacity-75 group-hover:opacity-60 transition-opacity"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent flex flex-col justify-between p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="px-2 py-0.5 rounded bg-rose-600/90 text-[10px] font-bold tracking-wider uppercase text-white shadow-md">
+                      YouTube Preview
+                    </span>
+                    <a
+                      href={course.youtubeUrl || 'https://www.youtube.com'}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-1 rounded bg-slate-900/80 hover:bg-slate-900 text-slate-300 hover:text-white transition-colors"
+                      title="Open on YouTube"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
 
-            {/* Video Controls Overlay */}
-            <div className="absolute inset-0 flex flex-col justify-between p-3 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent">
-              <div className="flex justify-between items-center text-[10px] text-white font-bold">
-                <span className="px-2 py-0.5 rounded bg-indigo-600/80 backdrop-blur-md">Interactive Video Demo</span>
-                <span>HD 1080p</span>
-              </div>
+                  <button
+                    onClick={() => setIsPlayingVideo(true)}
+                    className="self-center w-14 h-14 rounded-full bg-rose-600/90 hover:bg-rose-600 text-white flex items-center justify-center shadow-lg shadow-rose-600/50 hover:scale-110 transition-all"
+                  >
+                    <PlayCircle className="w-8 h-8 fill-white text-rose-600" />
+                  </button>
 
-              {/* Play / Pause Toggle Button */}
-              <div className="self-center">
-                <button
-                  onClick={() => setIsPlayingVideo(!isPlayingVideo)}
-                  className="w-14 h-14 rounded-full bg-indigo-600/90 hover:bg-indigo-500 text-white flex items-center justify-center shadow-lg shadow-indigo-600/50 hover:scale-110 transition-all"
-                >
-                  {isPlayingVideo ? (
-                    <PauseCircle className="w-8 h-8" />
-                  ) : (
-                    <PlayCircle className="w-8 h-8 fill-white text-indigo-600" />
-                  )}
-                </button>
-              </div>
-
-              {/* Video Bar Simulator */}
-              <div className="space-y-1">
-                <div className="w-full h-1 bg-white/20 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-indigo-500 rounded-full transition-all duration-300"
-                    style={{ width: `${isPlayingVideo ? videoProgress : 0}%` }}
-                  />
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-slate-300">
+                    <span>Click to watch preview</span>
+                    <span>HD Video</span>
+                  </div>
                 </div>
-                <div className="flex justify-between text-[10px] text-slate-300">
-                  <span>{isPlayingVideo ? '03:45' : '00:00'}</span>
-                  <span>{course.duration}</span>
-                </div>
-              </div>
-            </div>
+              </>
+            )}
           </div>
 
           <div className="space-y-4">

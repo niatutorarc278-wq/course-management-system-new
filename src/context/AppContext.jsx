@@ -87,6 +87,14 @@ export const AppProvider = ({ children }) => {
   };
 
   // Admin Actions
+  const formatYouTubeEmbedUrl = (url) => {
+    if (!url) return 'https://www.youtube.com/embed/SqcY0GlETPk';
+    if (url.includes('embed/')) return url;
+    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+    const match = url.match(regExp);
+    return (match && match[2].length === 11) ? `https://www.youtube.com/embed/${match[2]}` : url;
+  };
+
   const addCourse = (newCourseData) => {
     const newCourse = {
       id: `course-${Date.now()}`,
@@ -96,6 +104,7 @@ export const AppProvider = ({ children }) => {
       enrolled: false,
       progress: 0,
       status: 'Published',
+      youtubeUrl: formatYouTubeEmbedUrl(newCourseData.youtubeUrl),
       curriculum: [
         { section: '1. Course Introduction', lessons: ['Welcome & Overview', 'Environment Setup'] }
       ],
@@ -113,7 +122,11 @@ export const AppProvider = ({ children }) => {
   };
 
   const updateCourse = (courseId, updatedData) => {
-    setCourses(prev => prev.map(c => c.id === courseId ? { ...c, ...updatedData } : c));
+    const formattedData = { ...updatedData };
+    if (updatedData.youtubeUrl) {
+      formattedData.youtubeUrl = formatYouTubeEmbedUrl(updatedData.youtubeUrl);
+    }
+    setCourses(prev => prev.map(c => c.id === courseId ? { ...c, ...formattedData } : c));
     showToast(`Course updated successfully!`, 'success');
   };
 

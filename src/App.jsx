@@ -39,9 +39,9 @@ export default function App() {
               <Route path="refer-earn" element={<ReferEarnPage />} />
               {/* <Route path="user-details" element={<UserDetailsPage />} /> */}
               <Route path="payment-details" element={<PaymentDetailsPage />} />
-              <Route path="profile" element={<ProfilePage />} />
+              {/* <Route path="profile" element={<ProfilePage />} />
               <Route path="change-password" element={<ChangePasswordPage />} />
-              <Route path="logout" element={<LogoutPage />} />
+              <Route path="logout" element={<LogoutPage />} /> */}
 
               {/* Admin Panel Routes */}
               <Route path="admin" element={<Navigate to="/admin/dashboard" replace />} />

@@ -54,6 +54,7 @@ export const AdminCoursesPage = () => {
     badge: 'Popular',
     level: 'All Levels',
     thumbnail: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800&auto=format&fit=crop&q=80',
+    youtubeUrl: 'https://www.youtube.com/embed/SqcY0GlETPk',
     description: ''
   });
 
@@ -116,6 +117,7 @@ export const AdminCoursesPage = () => {
       badge: 'Popular',
       level: 'All Levels',
       thumbnail: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800&auto=format&fit=crop&q=80',
+      youtubeUrl: 'https://www.youtube.com/embed/SqcY0GlETPk',
       description: ''
     });
   };
@@ -130,6 +132,7 @@ export const AdminCoursesPage = () => {
         originalPrice: parseFloat(editingCourse.originalPrice || editingCourse.price),
         category: editingCourse.category,
         badge: editingCourse.badge,
+        youtubeUrl: editingCourse.youtubeUrl,
         status: editingCourse.status
       });
       setEditingCourse(null);
@@ -590,6 +593,17 @@ export const AdminCoursesPage = () => {
             />
           </div>
 
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">YouTube Preview Link / Embed URL</label>
+            <input
+              type="text"
+              placeholder="e.g. https://www.youtube.com/watch?v=SqcY0GlETPk"
+              value={formData.youtubeUrl}
+              onChange={(e) => setFormData({ ...formData, youtubeUrl: e.target.value })}
+              className="w-full p-2.5 rounded-xl text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none"
+            />
+          </div>
+
           <div className="flex justify-end gap-3 pt-2">
             <button
               type="button"
@@ -671,6 +685,17 @@ export const AdminCoursesPage = () => {
                   <option>New</option>
                 </select>
               </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">YouTube Preview Link / Embed URL</label>
+              <input
+                type="text"
+                placeholder="e.g. https://www.youtube.com/watch?v=SqcY0GlETPk"
+                value={editingCourse.youtubeUrl || ''}
+                onChange={(e) => setEditingCourse({ ...editingCourse, youtubeUrl: e.target.value })}
+                className="w-full p-2.5 rounded-xl text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
+              />
             </div>
 
             <div className="flex justify-end gap-3 pt-2">
