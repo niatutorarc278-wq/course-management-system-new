@@ -103,10 +103,10 @@ export const CourseCatalogPage = () => {
 
       {/* Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard title="Available Courses" value={courses.length} icon={BookOpen} color="indigo" />
-        <StatCard title="Enrolled Courses" value={enrolledCourses.length} change="+1 this month" icon={CheckCircle} color="emerald" />
-        <StatCard title="Saved Wishlist" value={wishlist.length} icon={Heart} color="purple" />
-        <StatCard title="Reward Balance" value="₹12,500.00" icon={ShoppingBag} color="amber" />
+        <StatCard title="Available Courses" value={courses.length} subValue="Explore Catalog" change="Active" changeLabel="Updated" changeType="info" icon={BookOpen} color="indigo" />
+        <StatCard title="Enrolled Courses" value={enrolledCourses.length} subValue="My Learning" change="+1" changeLabel="this month" changeType="positive" icon={CheckCircle} color="emerald" />
+        <StatCard title="Saved Wishlist" value={wishlist.length} subValue="Saved Items" change="Bookmarked" changeType="neutral" icon={Heart} color="purple" />
+        <StatCard title="Reward Balance" value="₹12,500.00" subValue="Redeemable Cash" change="Available" changeType="positive" icon={ShoppingBag} color="amber" />
       </div>
 
       {/* Search, Category & Sort Controls */}

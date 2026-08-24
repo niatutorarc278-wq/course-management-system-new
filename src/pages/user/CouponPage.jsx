@@ -49,9 +49,9 @@ export const CouponPage = () => {
 
       {/* Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <StatCard title="Total Platform Vouchers" value={coupons.length} icon={Ticket} color="purple" />
-        <StatCard title="Active & Claimable" value={activeCount} icon={Sparkles} color="emerald" />
-        <StatCard title="Max Discount Deal" value="50% OFF" icon={Percent} color="indigo" />
+        <StatCard title="Total Platform Vouchers" value={coupons.length} subValue="Available Offers" change="Updated" changeLabel="Live" changeType="info" icon={Ticket} color="purple" />
+        <StatCard title="Active & Claimable" value={activeCount} subValue="Ready to Use" change="Verified" changeType="positive" icon={Sparkles} color="emerald" />
+        <StatCard title="Max Discount Deal" value="50% OFF" subValue="Limited Time" change="Featured" changeType="positive" icon={Percent} color="indigo" />
       </div>
 
       {/* Filter Tabs */}

@@ -33,9 +33,9 @@ export const PaymentDetailsPage = () => {
 
       {/* Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <StatCard title="Total Spent On Courses" value={`₹${totalSpent.toLocaleString()}`} icon={DollarSign} color="emerald" />
-        <StatCard title="Successful Purchases" value={payments.length} icon={CheckCircle2} color="indigo" />
-        <StatCard title="Default Payment Method" value="Visa •••• 4242" icon={CreditCard} color="purple" />
+        <StatCard title="Total Spent On Courses" value={`₹${totalSpent.toLocaleString()}`} subValue="Lifetime Spending" change="Verified" changeType="positive" icon={DollarSign} color="emerald" />
+        <StatCard title="Successful Purchases" value={payments.length} subValue="Transactions" change="100% Success" changeType="info" icon={CheckCircle2} color="indigo" />
+        <StatCard title="Default Payment Method" value="Visa •••• 4242" subValue="Primary Card" change="Active" changeType="neutral" icon={CreditCard} color="purple" />
       </div>
 
       {/* Table Container */}

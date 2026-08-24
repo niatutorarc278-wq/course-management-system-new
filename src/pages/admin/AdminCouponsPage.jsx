@@ -172,21 +172,30 @@ export const AdminCouponsPage = () => {
         <StatCard
           title="Total Platform Vouchers"
           value={coupons.length}
-          change="Updated Live"
+          subValue="Voucher Campaigns"
+          change="Updated"
+          changeLabel="Live Sync"
+          changeType="info"
           icon={Ticket}
           color="purple"
         />
         <StatCard
           title="Active Campaigns"
           value={`${activeCoupons.length} Active`}
-          change="High Conversion"
+          subValue="Ready to redeem"
+          change="High"
+          changeLabel="Conversion"
+          changeType="positive"
           icon={Sparkles}
           color="emerald"
         />
         <StatCard
           title="Total Redemptions"
           value={`${totalClaims.toLocaleString()} Claims`}
-          change="Strong Engagement"
+          subValue="Claimed by learners"
+          change="Strong"
+          changeLabel="Engagement"
+          changeType="positive"
           icon={CheckCircle2}
           color="indigo"
         />

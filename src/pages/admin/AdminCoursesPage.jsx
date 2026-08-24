@@ -197,22 +197,31 @@ export const AdminCoursesPage = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <StatCard
           title="Total Catalog Courses"
-          value={`${courses.length} (${totalPublished} Live)`}
-          change="Updated Today"
+          value={`${courses.length} Courses`}
+          subValue={`${totalPublished} Published Live`}
+          change="Updated"
+          changeLabel="Today"
+          changeType="info"
           icon={Layers}
           color="indigo"
         />
         <StatCard
           title="Active Enrolled Learners"
           value={totalEnrolled.toLocaleString()}
-          change="+14.2% Month-over-Month"
+          subValue="Registered Students"
+          change="+14.2%"
+          changeLabel="Month-over-Month"
+          changeType="positive"
           icon={Users}
           color="emerald"
         />
         <StatCard
           title="Catalog Rating Avg"
           value={`${avgRating} ★`}
-          change="High Satisfaction"
+          subValue="Out of 5.0 Rating"
+          change="High"
+          changeLabel="Satisfaction"
+          changeType="positive"
           icon={Star}
           color="amber"
         />

@@ -89,10 +89,10 @@ export const ReferEarnPage = () => {
 
       {/* Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard title="Total Cash Earned" value={`₹${referralData.totalEarned.toLocaleString()}`} change="+ ₹2,000 this week" icon={DollarSign} color="emerald" />
-        <StatCard title="Pending Rewards" value={`₹${referralData.pendingRewards.toLocaleString()}`} icon={Gift} color="amber" />
-        <StatCard title="Total Invites Sent" value={referralData.totalInvites} icon={Users} color="indigo" />
-        <StatCard title="Successful Conversions" value={referralData.successfulConversions} icon={Award} color="purple" />
+        <StatCard title="Total Cash Earned" value={`₹${referralData.totalEarned.toLocaleString()}`} subValue="Total Earnings" change="+ ₹2,000" changeLabel="this week" changeType="positive" icon={DollarSign} color="emerald" />
+        <StatCard title="Pending Rewards" value={`₹${referralData.pendingRewards.toLocaleString()}`} subValue="Processing Payout" change="In Progress" changeType="neutral" icon={Gift} color="amber" />
+        <StatCard title="Total Invites Sent" value={referralData.totalInvites} subValue="Invited Friends" change="Active" changeType="info" icon={Users} color="indigo" />
+        <StatCard title="Successful Conversions" value={referralData.successfulConversions} subValue="Joined Platform" change="High Rate" changeType="positive" icon={Award} color="purple" />
       </div>
 
       {/* Referral Code & Quick Social Share Grid */}

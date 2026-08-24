@@ -358,7 +358,10 @@ export const AdminDashboardPage = () => {
         <StatCard
           title="Gross Platform Revenue"
           value={`₹${totalRevenue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-          change="+18.4% vs last period"
+          subValue="Processed Payments"
+          change="+18.4%"
+          changeLabel="vs last period"
+          changeType="positive"
           icon={DollarSign}
           color="emerald"
         />
@@ -366,23 +369,33 @@ export const AdminDashboardPage = () => {
         <StatCard
           title="Active Enrolled Users"
           value={activeLearnersCount.toLocaleString()}
-          change="+12% growth"
+          subValue="Active Platform Students"
+          change="+12%"
+          changeLabel="growth this month"
+          changeType="positive"
           icon={Users}
           color="indigo"
         />
 
         <StatCard
-          title="Catalog & Avg Rating"
-          value={`${totalPublishedCourses} Courses (${avgRating} ★)`}
-          change="98% Completion"
+          title="Catalog & Rating"
+          value={`${totalPublishedCourses} Courses`}
+          subValue={`${avgRating} ★ Average Rating`}
+          change="98%"
+          changeLabel="Completion"
+          changeType="info"
           icon={BookOpen}
           color="purple"
+          progress={98}
         />
 
         <StatCard
-          title="Active Coupons & Redemptions"
-          value={`${activeCouponsCount} Active (₹${totalDiscountSaved.toLocaleString()} Saved)`}
-          change="High Conversion"
+          title="Coupons & Redemptions"
+          value={`${activeCouponsCount} Active`}
+          subValue={`₹${totalDiscountSaved.toLocaleString()} Saved`}
+          change="High"
+          changeLabel="Conversion"
+          changeType="positive"
           icon={Ticket}
           color="amber"
         />
