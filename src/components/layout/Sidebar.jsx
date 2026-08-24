@@ -30,6 +30,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
   ];
 
   const userMenuItems = [
+    { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
     { name: 'Courses', path: '/courses', icon: BookOpen },
     { name: 'Coupons', path: '/coupons', icon: Ticket },
     { name: 'Refer & Earn', path: '/refer-earn', icon: Share2 },
@@ -45,7 +46,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
     const nextPanel = activePanel === 'admin' ? 'user' : 'admin';
     switchPanel(nextPanel);
     if (nextPanel === 'user') {
-      navigate('/courses');
+      navigate('/dashboard');
     } else {
       navigate('/admin/dashboard');
     }

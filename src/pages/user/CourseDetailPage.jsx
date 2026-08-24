@@ -10,7 +10,6 @@ import {
   Award,
   CheckCircle2,
   PlayCircle,
-  PauseCircle,
   FileText,
   ShoppingBag,
   Sparkles,
@@ -20,22 +19,37 @@ import {
   Share2,
   Heart,
   ExternalLink,
-  Volume2,
-  Maximize2,
-  RotateCcw
+  Lock,
+  Play,
+  BookOpen
 } from 'lucide-react';
 
 export const CourseDetailPage = () => {
   const { id } = useParams();
-  const { courses, showToast } = useApp();
+  const { courses, showToast, completedChapters, isChapterUnlocked } = useApp();
   const navigate = useNavigate();
   const [isBuyModalOpen, setIsBuyModalOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState('curriculum'); // 'overview' | 'curriculum' | 'instructor' | 'reviews'
-  const [completedLessons, setCompletedLessons] = useState(['1-0']); // sectionIndex-lessonIndex
-  const [isPlayingVideo, setIsPlayingVideo] = useState(false);
+  const [activeTab, setActiveTab] = useState('curriculum'); // 'curriculum' | 'overview' | 'instructor' | 'reviews'
   const [isSaved, setIsSaved] = useState(false);
 
   const course = courses.find((c) => c.id === id) || courses[0];
+
+  // Helper to standardize units & chapters structure
+  const units = course.units || (course.curriculum ? course.curriculum.map((sec, idx) => ({
+    id: `unit-${idx + 1}`,
+    unitNumber: idx + 1,
+    title: sec.section,
+    chapters: sec.lessons.map((les, lIdx) => ({
+      id: `${course.id}-u${idx + 1}-ch${lIdx + 1}`,
+      title: `Chapter ${lIdx + 1}: ${les}`,
+      duration: '12:30',
+      youtubeUrl: course.youtubeUrl || 'https://www.youtube.com/embed/SqcY0GlETPk',
+      summary: `In-depth practical lesson covering ${les} with hands-on coding examples.`
+    }))
+  })) : []);
+
+  const allChapters = units.flatMap((u) => u.chapters || []);
+  const courseCompletedList = completedChapters[course.id] || [];
 
   const getYouTubeEmbedUrl = (url) => {
     if (!url) return 'https://www.youtube.com/embed/SqcY0GlETPk';
@@ -45,23 +59,24 @@ export const CourseDetailPage = () => {
     return (match && match[2].length === 11) ? `https://www.youtube.com/embed/${match[2]}` : url;
   };
 
-  const embedUrl = getYouTubeEmbedUrl(course.youtubeUrl);
-
-  const toggleLesson = (sectionIdx, lessonIdx) => {
-    const key = `${sectionIdx}-${lessonIdx}`;
-    if (completedLessons.includes(key)) {
-      setCompletedLessons(completedLessons.filter((k) => k !== key));
-    } else {
-      setCompletedLessons([...completedLessons, key]);
-      showToast('Lesson marked as completed! 🎉', 'success');
+  const handleSelectChapter = (chap) => {
+    const unlocked = isChapterUnlocked(course, chap.id);
+    if (!unlocked) {
+      const idx = allChapters.findIndex((c) => c.id === chap.id);
+      const prevChap = idx > 0 ? allChapters[idx - 1] : null;
+      showToast(`🔒 Locked! Complete "${prevChap ? prevChap.title : 'previous chapter'}" first to unlock.`, 'error');
+      return;
     }
+    // navigate(`/courses/${course.id}/chapters/${chap.id}`);
   };
 
-  const totalLessons = course.curriculum
-    ? course.curriculum.reduce((acc, sec) => acc + sec.lessons.length, 0)
-    : 0;
-  const completedCount = completedLessons.length;
-  const progressPercent = totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
+  // Find first unlocked chapter or default to chapter 1
+  const firstUnlockedChapter = allChapters.find((ch) => !courseCompletedList.includes(ch.id) && isChapterUnlocked(course, ch.id)) || allChapters[0];
+
+  const totalChaptersCount = allChapters.length;
+  const completedCount = courseCompletedList.length;
+  const progressPercent = totalChaptersCount > 0 ? Math.round((completedCount / totalChaptersCount) * 100) : 0;
+  const previewEmbedUrl = getYouTubeEmbedUrl(course.youtubeUrl);
 
   return (
     <div className="space-y-8 animate-fade-in pb-12">
@@ -162,89 +177,60 @@ export const CourseDetailPage = () => {
           </div>
         </div>
 
-        {/* Right 1 Col: Embedded YouTube Player / Checkout Panel */}
+        {/* Right 1 Col: Course Introduction / Preview Video Box */}
         <div className="flex flex-col justify-between p-6 rounded-3xl bg-slate-900 text-white dark:bg-slate-950 border border-slate-800 shadow-xl space-y-6">
-          {/* Interactive YouTube Preview Frame / Canvas */}
-          <div className="relative h-52 rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 group">
-            {isPlayingVideo ? (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between text-xs">
+              <span className="px-2.5 py-0.5 rounded-lg bg-indigo-600/90 text-[10px] font-extrabold uppercase tracking-wider text-white shadow-md flex items-center gap-1">
+                <PlayCircle className="w-3 h-3 text-indigo-200" /> Course Preview Video
+              </span>
+              <a
+                href={course.youtubeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1 text-[11px] text-slate-400 hover:text-white transition-colors"
+              >
+                <span>Open YouTube</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+
+            <div className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 shadow-inner">
               <iframe
-                src={`${embedUrl}?autoplay=1`}
-                title={`${course.title} Preview`}
+                src={`${previewEmbedUrl}?enablejsapi=1`}
+                title={`${course.title} Introduction Preview`}
                 className="w-full h-full border-0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
               />
-            ) : (
-              <>
-                <img
-                  src={course.thumbnail}
-                  alt={course.title}
-                  className="w-full h-full object-cover opacity-75 group-hover:opacity-60 transition-opacity"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent flex flex-col justify-between p-3">
-                  <div className="flex items-center justify-between">
-                    <span className="px-2 py-0.5 rounded bg-rose-600/90 text-[10px] font-bold tracking-wider uppercase text-white shadow-md">
-                      YouTube Preview
-                    </span>
-                    <a
-                      href={course.youtubeUrl || 'https://www.youtube.com'}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-1 rounded bg-slate-900/80 hover:bg-slate-900 text-slate-300 hover:text-white transition-colors"
-                      title="Open on YouTube"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  </div>
+            </div>
 
-                  <button
-                    onClick={() => setIsPlayingVideo(true)}
-                    className="self-center w-14 h-14 rounded-full bg-rose-600/90 hover:bg-rose-600 text-white flex items-center justify-center shadow-lg shadow-rose-600/50 hover:scale-110 transition-all"
-                  >
-                    <PlayCircle className="w-8 h-8 fill-white text-rose-600" />
-                  </button>
-
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-slate-300">
-                    <span>Click to watch preview</span>
-                    <span>HD Video</span>
-                  </div>
-                </div>
-              </>
-            )}
+            <div className="space-y-1 pt-1">
+              <h4 className="text-sm font-extrabold text-white line-clamp-1">
+                Course Introduction & Trailer
+              </h4>
+              <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
+                Watch the official course preview video above. Click any chapter below to launch full chapter lessons on a dedicated video player page!
+              </p>
+            </div>
           </div>
 
           <div className="space-y-4">
-            <div className="flex items-baseline justify-between">
-              <div>
-                <span className="block text-xs text-slate-400 line-through">
-                  ₹{course.originalPrice.toLocaleString()}
-                </span>
-                <span className="text-3xl font-black text-white">₹{course.price.toLocaleString()}</span>
-              </div>
-              <span className="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 text-xs font-bold border border-emerald-500/30">
-                Save {Math.round(((course.originalPrice - course.price) / course.originalPrice) * 100)}%
-              </span>
-            </div>
-
             {course.enrolled ? (
               <div className="space-y-2">
-                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-center">
-                  <p className="text-xs font-bold text-emerald-400">You are enrolled in this course</p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">{progressPercent}% Completed ({completedCount}/{totalLessons} Lessons)</p>
-                </div>
                 <button
-                  onClick={() => setActiveTab('curriculum')}
-                  className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow-lg shadow-emerald-500/25 transition-all"
+                  onClick={() => firstUnlockedChapter && handleSelectChapter(firstUnlockedChapter)}
+                  className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-extrabold text-xs shadow-lg shadow-indigo-600/30 transition-all hover:scale-[1.02]"
                 >
-                  <PlayCircle className="w-4 h-4" /> Continue Learning
+                  <PlayCircle className="w-4 h-4" /> Open Chapter Video Player ➔
                 </button>
               </div>
             ) : (
               <button
                 onClick={() => setIsBuyModalOpen(true)}
-                className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-lg shadow-indigo-600/30 transition-all"
+                className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-extrabold text-xs shadow-lg shadow-indigo-600/30 transition-all hover:scale-[1.02]"
               >
-                <ShoppingBag className="w-4 h-4" /> Buy Course Now
+                <ShoppingBag className="w-4 h-4" /> Buy Course Now (₹{course.price.toLocaleString()})
               </button>
             )}
 
@@ -258,7 +244,7 @@ export const CourseDetailPage = () => {
       {/* Main Tabs Navigation */}
       <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
         {[
-          { id: 'curriculum', label: 'Curriculum & Lessons', icon: PlayCircle },
+          { id: 'curriculum', label: 'Units & Chapters', icon: BookOpen },
           { id: 'overview', label: 'About & Features', icon: FileText },
           { id: 'instructor', label: 'Instructor Profile', icon: Award },
           { id: 'reviews', label: 'Reviews & Feedback', icon: MessageSquare }
@@ -287,76 +273,143 @@ export const CourseDetailPage = () => {
           {/* Progress Header Card */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
             <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Course Syllabus & Progress</h3>
-              <p className="text-xs text-slate-500">Track your completed lessons below by checking off topics.</p>
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                <BookOpen className="w-5 h-5 text-indigo-500" /> Course Syllabus & Sequential Chapters
+              </h3>
+              <p className="text-xs text-slate-500 mt-1">
+                Click any unlocked chapter to launch its full video on a dedicated video player page! 🎬
+              </p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-4 shrink-0">
               <div className="text-right">
                 <span className="text-sm font-black text-indigo-600 dark:text-indigo-400">{progressPercent}%</span>
-                <span className="block text-[10px] text-slate-400">Completion</span>
+                <span className="block text-[10px] text-slate-400 font-semibold">{completedCount} of {totalChaptersCount} Done</span>
               </div>
-              <div className="w-24 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div className="w-28 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-indigo-600 rounded-full transition-all duration-500"
+                  className="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
             </div>
           </div>
 
-          {/* Modules Accordion List */}
-          <div className="space-y-4">
-            {course.curriculum &&
-              course.curriculum.map((section, secIdx) => (
-                <div
-                  key={secIdx}
-                  className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-sm"
-                >
-                  <div className="p-4 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200/60 dark:border-slate-800 flex items-center justify-between">
-                    <h4 className="font-bold text-xs text-slate-900 dark:text-slate-100">
-                      {section.section}
-                    </h4>
-                    <span className="text-[11px] font-semibold text-slate-500">
-                      {section.lessons.length} Lessons
+          {/* Units Accordion & Chapters List */}
+          <div className="space-y-6">
+            {units.map((unit, uIdx) => (
+              <div
+                key={unit.id || uIdx}
+                className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-sm space-y-0"
+              >
+                {/* Unit Banner Header */}
+                <div className="p-4 sm:p-5 bg-gradient-to-r from-slate-100 via-slate-50 to-white dark:from-slate-800/80 dark:via-slate-800/50 dark:to-slate-900 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <span className="w-8 h-8 rounded-xl bg-indigo-600 text-white font-extrabold text-xs flex items-center justify-center shadow-md">
+                      {unit.unitNumber || uIdx + 1}
                     </span>
+                    <h4 className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-slate-100">
+                      {unit.title}
+                    </h4>
                   </div>
+                  <span className="text-xs font-semibold text-slate-500 bg-white dark:bg-slate-800 px-3 py-1 rounded-full border border-slate-200 dark:border-slate-700">
+                    {unit.chapters ? unit.chapters.length : 0} Chapters
+                  </span>
+                </div>
 
-                  <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                    {section.lessons.map((lesson, lIdx) => {
-                      const isDone = completedLessons.includes(`${secIdx}-${lIdx}`);
+                {/* Chapters List */}
+                <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                  {unit.chapters &&
+                    unit.chapters.map((chap) => {
+                      const isDone = courseCompletedList.includes(chap.id);
+                      const isUnlocked = isChapterUnlocked(course, chap.id);
+
                       return (
                         <div
-                          key={lIdx}
-                          onClick={() => toggleLesson(secIdx, lIdx)}
-                          className="flex items-center justify-between p-4 text-xs hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer transition-colors"
+                          key={chap.id}
+                          onClick={() => handleSelectChapter(chap)}
+                          className={`flex flex-col sm:flex-row sm:items-center justify-between p-4 sm:p-5 gap-3 transition-all cursor-pointer ${
+                            isUnlocked
+                              ? 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
+                              : 'bg-slate-50/50 dark:bg-slate-900/40 opacity-70 cursor-not-allowed'
+                          }`}
                         >
-                          <div className="flex items-center gap-3">
-                            <div
-                              className={`w-5 h-5 rounded-md flex items-center justify-center border transition-all ${
-                                isDone
-                                  ? 'bg-emerald-500 border-emerald-500 text-white'
-                                  : 'border-slate-300 dark:border-slate-700 text-transparent'
-                              }`}
-                            >
-                              <Check className="w-3.5 h-3.5" />
+                          {/* Left: Status Icon & Chapter Title */}
+                          <div className="flex items-start gap-3.5">
+                            <div className="mt-0.5 shrink-0">
+                              {isDone ? (
+                                <div className="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-sm">
+                                  <Check className="w-4 h-4 stroke-[3]" />
+                                </div>
+                              ) : isUnlocked ? (
+                                <div className="w-6 h-6 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                                  <Play className="w-3 h-3 fill-current ml-0.5" />
+                                </div>
+                              ) : (
+                                <div className="w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 flex items-center justify-center">
+                                  <Lock className="w-3.5 h-3.5" />
+                                </div>
+                              )}
                             </div>
-                            <span className={`font-semibold ${isDone ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-200'}`}>
-                              {lesson}
-                            </span>
+
+                            <div className="space-y-1">
+                              <h5 className={`text-xs sm:text-sm font-bold ${
+                                isDone
+                                  ? 'text-slate-700 dark:text-slate-300'
+                                  : isUnlocked
+                                  ? 'text-slate-900 dark:text-slate-100 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors'
+                                  : 'text-slate-400 dark:text-slate-500'
+                              }`}>
+                                {chap.title}
+                              </h5>
+                              <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1">
+                                {chap.summary}
+                              </p>
+                            </div>
                           </div>
 
-                          <div className="flex items-center gap-3">
-                            <span className="text-[11px] text-slate-400">12:30</span>
-                            <span className="px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-[10px] font-bold">
-                              Preview
-                            </span>
+                          {/* Right: Duration & Launch Video Page Action */}
+                          <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400">
+                              <Clock className="w-3.5 h-3.5 text-slate-400" />
+                              <span>{chap.duration}</span>
+                            </div>
+
+                            <div>
+                              {isDone ? (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleSelectChapter(chap);
+                                  }}
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-bold border border-emerald-500/20 transition-colors"
+                                >
+                                  <CheckCircle2 className="w-3.5 h-3.5" /> Re-watch Video
+                                </button>
+                              ) : isUnlocked ? (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleSelectChapter(chap);
+                                  }}
+                                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-md shadow-indigo-600/20 transition-all hover:scale-105"
+                                >
+                                  <PlayCircle className="w-3.5 h-3.5" /> Play Full Chapter Video ➔
+                                </button>
+                              ) : (
+                                <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 text-slate-400 dark:text-slate-500 text-xs font-bold border border-slate-300/40 dark:border-slate-700/40">
+                                  <Lock className="w-3.5 h-3.5" /> Locked
+                                </span>
+                              )}
+                            </div>
                           </div>
                         </div>
                       );
                     })}
-                  </div>
                 </div>
-              ))}
+              </div>
+            ))}
           </div>
         </div>
       )}
@@ -398,44 +451,48 @@ export const CourseDetailPage = () => {
             </div>
           </div>
           <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            Senior Engineering Lead & Architect with 12+ years of industry experience building highly resilient software systems. Taught over 50,000+ engineers worldwide.
+            Passionate educator and industry practitioner with over 10+ years of experience engineering scalable web software applications and mentoring thousands of developers worldwide.
           </p>
         </div>
       )}
 
       {activeTab === 'reviews' && (
         <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-6 max-w-3xl">
-          <div className="flex items-center justify-between">
-            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Student Reviews ({course.reviewsCount})</h3>
-            <div className="flex items-center gap-1 text-amber-500 text-sm font-black">
-              <Star className="w-4 h-4 fill-amber-400" />
-              <span>{course.rating} / 5.0</span>
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div>
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Learner Reviews</h3>
+              <div className="flex items-center gap-2 mt-1">
+                <div className="flex items-center text-amber-400">
+                  <Star className="w-4 h-4 fill-amber-400" />
+                  <Star className="w-4 h-4 fill-amber-400" />
+                  <Star className="w-4 h-4 fill-amber-400" />
+                  <Star className="w-4 h-4 fill-amber-400" />
+                  <Star className="w-4 h-4 fill-amber-400" />
+                </div>
+                <span className="text-xs font-bold text-slate-900 dark:text-slate-100">{course.rating} out of 5</span>
+                <span className="text-xs text-slate-400">({course.reviewsCount} global ratings)</span>
+              </div>
             </div>
           </div>
 
           <div className="space-y-4">
             {[
-              { name: 'Alex Johnson', date: '2 days ago', comment: 'Fantastic course! The step-by-step projects made complex concepts so easy to digest.', rating: 5 },
-              { name: 'Priya Sharma', date: '1 week ago', comment: 'Clear explanations and excellent practical exercises. Highly recommend to anyone!', rating: 5 }
+              { name: 'Sarah Jenkins', date: '3 days ago', comment: 'The dedicated chapter video page with sidebar playlist navigation is so smooth! Love being able to focus on one chapter at a time.' },
+              { name: 'Michael Chen', date: '1 week ago', comment: 'Clear video lessons, smooth sequential unlocking, and easy return to course catalog.' }
             ].map((rev, idx) => (
-              <div key={idx} className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800 space-y-2">
+              <div key={idx} className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-900 dark:text-slate-100">{rev.name}</span>
                   <span className="text-[10px] text-slate-400">{rev.date}</span>
                 </div>
-                <div className="flex items-center gap-1">
-                  {[...Array(rev.rating)].map((_, i) => (
-                    <Star key={i} className="w-3 h-3 fill-amber-400 text-amber-400" />
-                  ))}
-                </div>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{rev.comment}</p>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{rev.comment}</p>
               </div>
             ))}
           </div>
         </div>
       )}
 
-      {/* Buy Modal */}
+      {/* Checkout Modal */}
       <BuyCourseModal
         isOpen={isBuyModalOpen}
         onClose={() => setIsBuyModalOpen(false)}

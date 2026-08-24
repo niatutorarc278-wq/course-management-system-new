@@ -15,11 +15,11 @@ export const initialCourses = [
     thumbnail: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&auto=format&fit=crop&q=80',
     youtubeUrl: 'https://www.youtube.com/embed/SqcY0GlETPk',
     duration: '42 Hours',
-    lessonsCount: 118,
+    lessonsCount: 8,
     level: 'All Levels',
     status: 'Published',
     enrolled: true,
-    progress: 68,
+    progress: 25,
     lastAccessed: '2 hours ago',
     badge: 'Bestseller',
     description: 'Build modern, real-world full-stack web applications using the modern JavaScript ecosystem. Includes React 19, Server Components, Node, Express, PostgreSQL, Prisma, and automated cloud deployments.',
@@ -29,11 +29,89 @@ export const initialCourses = [
       'Lifetime access & completion certificate',
       'Dedicated Q&A support community'
     ],
+    units: [
+      {
+        id: 'c1-u1',
+        unitNumber: 1,
+        title: 'Unit 1: Modern JavaScript & ES2026 Fundamentals',
+        chapters: [
+          {
+            id: 'c1-u1-ch1',
+            title: 'Chapter 1: Modern JS Overview & Async Execution',
+            duration: '12:30',
+            youtubeUrl: 'https://www.youtube.com/embed/SqcY0GlETPk',
+            summary: 'Learn how JavaScript executes under the hood, call stack, memory heap, and event loop.'
+          },
+          {
+            id: 'c1-u1-ch2',
+            title: 'Chapter 2: Async/Await & Promises Deep Dive',
+            duration: '18:45',
+            youtubeUrl: 'https://www.youtube.com/embed/V_Kr9OSfDeU',
+            summary: 'Master asynchronous JavaScript, promise chaining, error handling, and async/await syntax.'
+          },
+          {
+            id: 'c1-u1-ch3',
+            title: 'Chapter 3: ES Modules & Destructuring Scope',
+            duration: '14:20',
+            youtubeUrl: 'https://www.youtube.com/embed/cRHQNNcYf6s',
+            summary: 'Understand ES6+ import/export modules, lexical scoping, closures, and object destructuring.'
+          }
+        ]
+      },
+      {
+        id: 'c1-u2',
+        unitNumber: 2,
+        title: 'Unit 2: React 19 Architecture & Custom Hooks',
+        chapters: [
+          {
+            id: 'c1-u2-ch1',
+            title: 'Chapter 1: Component Lifecycle & Virtual DOM',
+            duration: '15:10',
+            youtubeUrl: 'https://www.youtube.com/embed/w7ejDZ8SWv8',
+            summary: 'Explore React 19 fiber reconciliation engine, JSX compilation, and component trees.'
+          },
+          {
+            id: 'c1-u2-ch2',
+            title: 'Chapter 2: Custom Hooks & Global Context API',
+            duration: '22:15',
+            youtubeUrl: 'https://www.youtube.com/embed/35lXWvCuM8o',
+            summary: 'Build robust global state management containers using React Context and custom hooks.'
+          },
+          {
+            id: 'c1-u2-ch3',
+            title: 'Chapter 3: Performance Optimization & Memoization',
+            duration: '19:40',
+            youtubeUrl: 'https://www.youtube.com/embed/N3AkSS5hXMA',
+            summary: 'Prevent unnecessary re-renders using useMemo, useCallback, and auto-memoization compiler.'
+          }
+        ]
+      },
+      {
+        id: 'c1-u3',
+        unitNumber: 3,
+        title: 'Unit 3: Backend REST API & Database Engineering',
+        chapters: [
+          {
+            id: 'c1-u3-ch1',
+            title: 'Chapter 1: Express Server Setup & REST Architecture',
+            duration: '16:30',
+            youtubeUrl: 'https://www.youtube.com/embed/Oe421EPjeBE',
+            summary: 'Design modular Express routes, request validation, middleware, and CORS security.'
+          },
+          {
+            id: 'c1-u3-ch2',
+            title: 'Chapter 2: PostgreSQL & Prisma ORM Integration',
+            duration: '25:00',
+            youtubeUrl: 'https://www.youtube.com/embed/rLqq8m-Wn1s',
+            summary: 'Define relational database models, execute type-safe queries, and deploy database migrations.'
+          }
+        ]
+      }
+    ],
     curriculum: [
       { section: '1. Modern JavaScript & ES2026 Fundamentals', lessons: ['Async/Await & Promises', 'Array Methods & Destructuring', 'ES Modules'] },
       { section: '2. React 19 Architecture', lessons: ['Component Lifecycle & State', 'Custom Hooks & Context API', 'Performance Optimization'] },
-      { section: '3. Backend API Development', lessons: ['Express Server Setup', 'RESTful API Architecture', 'JWT Authentication & Security'] },
-      { section: '4. Database & Deployment', lessons: ['Prisma ORM & PostgreSQL', 'Docker Containers', 'Vercel & Cloudflare Deployments'] }
+      { section: '3. Backend API Development', lessons: ['Express Server Setup', 'Prisma ORM & PostgreSQL'] }
     ]
   },
   {
@@ -52,11 +130,11 @@ export const initialCourses = [
     thumbnail: 'https://images.unsplash.com/photo-1581291518633-83b4ebd1d83e?w=800&auto=format&fit=crop&q=80',
     youtubeUrl: 'https://www.youtube.com/embed/c9Wg6Cb_YlU',
     duration: '28 Hours',
-    lessonsCount: 76,
+    lessonsCount: 6,
     level: 'Intermediate',
     status: 'Published',
     enrolled: true,
-    progress: 35,
+    progress: 33,
     lastAccessed: 'Yesterday',
     badge: 'Popular',
     description: 'Transform raw product ideas into high-converting, visually breathtaking user interfaces. Master Figma Auto-Layout 5.0, variables, tokens, accessibility standards, and seamless developer handoff.',
@@ -66,9 +144,67 @@ export const initialCourses = [
       'Personalized design feedback on capstones',
       'Certificate of Completion'
     ],
+    units: [
+      {
+        id: 'c2-u1',
+        unitNumber: 1,
+        title: 'Unit 1: Figma Foundations & Wireframing',
+        chapters: [
+          {
+            id: 'c2-u1-ch1',
+            title: 'Chapter 1: Figma UI Interface & Vector Tools',
+            duration: '14:00',
+            youtubeUrl: 'https://www.youtube.com/embed/c9Wg6Cb_YlU',
+            summary: 'Master Figma tools, frame management, vector networks, and shape boolean operations.'
+          },
+          {
+            id: 'c2-u1-ch2',
+            title: 'Chapter 2: Wireframing & Grid Systems',
+            duration: '16:30',
+            youtubeUrl: 'https://www.youtube.com/embed/FTFaQWZBqQ8',
+            summary: 'Construct responsive column grids, baseline grids, and low-fidelity layout wireframes.'
+          },
+          {
+            id: 'c2-u1-ch3',
+            title: 'Chapter 3: User Journey Mapping & Personas',
+            duration: '12:15',
+            youtubeUrl: 'https://www.youtube.com/embed/jwXvO3OQpG8',
+            summary: 'Define customer journey maps, empathy maps, and user research personas.'
+          }
+        ]
+      },
+      {
+        id: 'c2-u2',
+        unitNumber: 2,
+        title: 'Unit 2: Design Systems & Component Variants',
+        chapters: [
+          {
+            id: 'c2-u2-ch1',
+            title: 'Chapter 1: Typography & Color Token Systems',
+            duration: '18:10',
+            youtubeUrl: 'https://www.youtube.com/embed/1v0iZ3sQnK8',
+            summary: 'Build reusable color styles, design tokens, and modular fluid typography scales.'
+          },
+          {
+            id: 'c2-u2-ch2',
+            title: 'Chapter 2: Auto Layout 5.0 & Responsive Containers',
+            duration: '21:00',
+            youtubeUrl: 'https://www.youtube.com/embed/e211G2v3v6g',
+            summary: 'Master Auto Layout wrapping, absolute positioning, and dynamic component sizing.'
+          },
+          {
+            id: 'c2-u2-ch3',
+            title: 'Chapter 3: Interactive Micro-Animations',
+            duration: '15:45',
+            youtubeUrl: 'https://www.youtube.com/embed/38XkI-6B2Xk',
+            summary: 'Create smart-animate prototype transitions, hover states, and dynamic overlays.'
+          }
+        ]
+      }
+    ],
     curriculum: [
-      { section: '1. User Research & Wireframing', lessons: ['User Personas & Journey Maps', 'Information Architecture', 'Low-Fidelity Sketching'] },
-      { section: '2. Design Systems in Figma', lessons: ['Color Palettes & Typography Scales', 'Component Variants & Auto-Layout', 'Design Tokens'] }
+      { section: '1. User Research & Wireframing', lessons: ['Figma Interface', 'Wireframing', 'User Journey Mapping'] },
+      { section: '2. Design Systems in Figma', lessons: ['Design Tokens', 'Auto Layout 5.0', 'Micro-Animations'] }
     ]
   },
   {
@@ -87,7 +223,7 @@ export const initialCourses = [
     thumbnail: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=800&auto=format&fit=crop&q=80',
     youtubeUrl: 'https://www.youtube.com/embed/kqtD5dpn9C8',
     duration: '54 Hours',
-    lessonsCount: 142,
+    lessonsCount: 5,
     level: 'All Levels',
     status: 'Published',
     enrolled: false,
@@ -101,9 +237,60 @@ export const initialCourses = [
       'GPU Cloud credits for model training',
       'Industry recognized credential'
     ],
+    units: [
+      {
+        id: 'c3-u1',
+        unitNumber: 1,
+        title: 'Unit 1: Data Science Foundations with Python',
+        chapters: [
+          {
+            id: 'c3-u1-ch1',
+            title: 'Chapter 1: Python for Data Science & AI Intro',
+            duration: '15:30',
+            youtubeUrl: 'https://www.youtube.com/embed/kqtD5dpn9C8',
+            summary: 'Introduction to Python data structures, Jupyter notebooks, and AI ecosystem.'
+          },
+          {
+            id: 'c3-u1-ch2',
+            title: 'Chapter 2: NumPy Vectorization & Array Ops',
+            duration: '20:15',
+            youtubeUrl: 'https://www.youtube.com/embed/vmEHCJofslg',
+            summary: 'Perform high-performance vector calculations, matrix operations, and broadcasting.'
+          },
+          {
+            id: 'c3-u1-ch3',
+            title: 'Chapter 3: Pandas Data Wrangling & Seaborn',
+            duration: '18:40',
+            youtubeUrl: 'https://www.youtube.com/embed/0LT9w-52mZ4',
+            summary: 'Clean dataset null values, aggregate dataframes, and plot statistical visualizations.'
+          }
+        ]
+      },
+      {
+        id: 'c3-u2',
+        unitNumber: 2,
+        title: 'Unit 2: Deep Learning & Neural Networks',
+        chapters: [
+          {
+            id: 'c3-u2-ch1',
+            title: 'Chapter 1: Neural Networks & PyTorch Fundamentals',
+            duration: '24:50',
+            youtubeUrl: 'https://www.youtube.com/embed/aircAruvnKk',
+            summary: 'Train multi-layer perceptron neural networks, loss functions, and backpropagation.'
+          },
+          {
+            id: 'c3-u2-ch2',
+            title: 'Chapter 2: LLM Agents & OpenAI API Integration',
+            duration: '28:10',
+            youtubeUrl: 'https://www.youtube.com/embed/tPYj3fFJGjk',
+            summary: 'Connect GPT-4 models, design custom function calling tools, and build autonomous agents.'
+          }
+        ]
+      }
+    ],
     curriculum: [
-      { section: '1. Data Science Foundation', lessons: ['NumPy Vectorization', 'Pandas Wrangling', 'Data Visualization with Seaborn'] },
-      { section: '2. Machine Learning Algorithms', lessons: ['Linear Regression & Classification', 'Decision Trees & Random Forests', 'Model Evaluation'] }
+      { section: '1. Data Science Foundation', lessons: ['Python for Data Science', 'NumPy Vectorization', 'Pandas & Seaborn'] },
+      { section: '2. Machine Learning Algorithms', lessons: ['PyTorch Neural Networks', 'OpenAI LLM Agents'] }
     ]
   },
   {
@@ -122,7 +309,7 @@ export const initialCourses = [
     thumbnail: 'https://images.unsplash.com/photo-1667372393119-3d4c48d07fc9?w=800&auto=format&fit=crop&q=80',
     youtubeUrl: 'https://www.youtube.com/embed/hQcFE0RD0cQ',
     duration: '36 Hours',
-    lessonsCount: 95,
+    lessonsCount: 4,
     level: 'Advanced',
     status: 'Published',
     enrolled: false,
@@ -136,8 +323,38 @@ export const initialCourses = [
       'Kubernetes hands-on lab sandbox',
       'Career coaching & interview prep'
     ],
+    units: [
+      {
+        id: 'c4-u1',
+        unitNumber: 1,
+        title: 'Unit 1: Containers & CI/CD Pipelines',
+        chapters: [
+          {
+            id: 'c4-u1-ch1',
+            title: 'Chapter 1: Modern DevOps Architecture & CI/CD Overview',
+            duration: '16:00',
+            youtubeUrl: 'https://www.youtube.com/embed/hQcFE0RD0cQ',
+            summary: 'Understand continuous integration, continuous deployment, and infrastructure automation.'
+          },
+          {
+            id: 'c4-u1-ch2',
+            title: 'Chapter 2: Docker Containerization Masterclass',
+            duration: '22:15',
+            youtubeUrl: 'https://www.youtube.com/embed/3c-iBn73dDE',
+            summary: 'Write production Dockerfiles, multi-stage builds, and Docker Compose environments.'
+          },
+          {
+            id: 'c4-u1-ch3',
+            title: 'Chapter 3: Kubernetes Cluster Deployment & Pod Scaling',
+            duration: '26:40',
+            youtubeUrl: 'https://www.youtube.com/embed/X48VuDVv0do',
+            summary: 'Deploy Kubernetes pods, services, ingress controllers, and auto-scaling policies.'
+          }
+        ]
+      }
+    ],
     curriculum: [
-      { section: '1. Containerization & Orchestration', lessons: ['Docker Multi-stage Builds', 'Kubernetes Pods & Services', 'Helm Charts'] }
+      { section: '1. Containerization & Orchestration', lessons: ['DevOps & CI/CD Overview', 'Docker Containerization', 'Kubernetes Deployment'] }
     ]
   }
 ];
@@ -319,3 +536,128 @@ export const initialReferralData = {
     { name: 'Clark Kent', date: '2026-08-01', status: 'Purchased Course', reward: '₹1,000 Earned' }
   ]
 };
+
+export const initialNotifications = [
+  // USER-FACING NOTIFICATIONS
+  {
+    id: 'notif-u1',
+    target: 'user',
+    title: 'Course Enrollment Confirmed',
+    message: 'You successfully enrolled in "Full-Stack Web Development Bootcamp 2026". Transaction TXN-98401 processed.',
+    category: 'actions',
+    type: 'success',
+    time: '12m ago',
+    read: false,
+    timestamp: Date.now() - 12 * 60 * 1000,
+    link: '/courses/course-1',
+    actionLabel: 'Go to Course'
+  },
+  {
+    id: 'notif-u2',
+    target: 'user',
+    title: '🎉 Special Flash Sale Announced!',
+    message: 'Get up to 50% OFF on all AI & Data Science tracks using coupon WELCOME50.',
+    category: 'announcements',
+    type: 'promotion',
+    time: '1h ago',
+    read: false,
+    timestamp: Date.now() - 60 * 60 * 1000,
+    link: '/coupons',
+    actionLabel: 'Claim Coupon'
+  },
+  {
+    id: 'notif-u3',
+    target: 'user',
+    title: 'Referral Reward Credited',
+    message: 'You earned ₹1,000 for referring Jessica Alba! Funds added to your rewards wallet.',
+    category: 'actions',
+    type: 'success',
+    time: '2h ago',
+    read: false,
+    timestamp: Date.now() - 2 * 60 * 60 * 1000,
+    link: '/refer-earn',
+    actionLabel: 'View Wallet'
+  },
+  {
+    id: 'notif-u4',
+    target: 'user',
+    title: 'Course Progress Milestone',
+    message: 'Awesome progress! You completed 68% of Full-Stack Web Development Bootcamp.',
+    category: 'information',
+    type: 'info',
+    time: '5h ago',
+    read: true,
+    timestamp: Date.now() - 5 * 60 * 60 * 1000,
+    link: '/courses/course-1',
+    actionLabel: 'Resume Course'
+  },
+
+  // ADMIN-FACING NOTIFICATIONS
+  {
+    id: 'notif-a1',
+    target: 'admin',
+    title: 'New Student Purchase Completed',
+    message: 'Alex Rivera purchased "Full-Stack Web Development Bootcamp" for ₹2,499.50 (TXN-98401).',
+    category: 'actions',
+    type: 'success',
+    time: '12m ago',
+    read: false,
+    timestamp: Date.now() - 12 * 60 * 1000,
+    link: '/admin/payments',
+    actionLabel: 'View Payments'
+  },
+  {
+    id: 'notif-a2',
+    target: 'admin',
+    title: 'Weekly Executive Revenue Digest',
+    message: 'Gross platform revenue reached ₹9,847.80 (+18.4% growth vs last period).',
+    category: 'information',
+    type: 'info',
+    time: '3h ago',
+    read: false,
+    timestamp: Date.now() - 3 * 60 * 60 * 1000,
+    link: '/admin/dashboard',
+    actionLabel: 'View Executive Dashboard'
+  },
+  {
+    id: 'notif-a3',
+    target: 'admin',
+    title: 'New Coupon Campaign Created',
+    message: 'Voucher "FLASHSALE30" with 30% discount was published live.',
+    category: 'actions',
+    type: 'info',
+    time: '5h ago',
+    read: true,
+    timestamp: Date.now() - 5 * 60 * 60 * 1000,
+    link: '/admin/coupons',
+    actionLabel: 'Manage Campaigns'
+  },
+  {
+    id: 'notif-a4',
+    target: 'admin',
+    title: 'Course Catalog Updated',
+    message: 'Admin updated course curriculum and video lessons for "UI/UX Design Masterclass".',
+    category: 'information',
+    type: 'info',
+    time: '8h ago',
+    read: true,
+    timestamp: Date.now() - 8 * 60 * 60 * 1000,
+    link: '/admin/courses',
+    actionLabel: 'View Catalog'
+  },
+
+  // SYSTEM-WIDE ANNOUNCEMENTS (VISIBLE TO BOTH USER & ADMIN)
+  {
+    id: 'notif-all1',
+    target: 'all',
+    title: '📢 Scheduled Platform Maintenance',
+    message: 'Studycademy servers will undergo routine database optimization on Aug 28, 02:00 AM UTC.',
+    category: 'announcements',
+    type: 'warning',
+    time: '1d ago',
+    read: true,
+    timestamp: Date.now() - 24 * 60 * 60 * 1000,
+    link: null
+  }
+];
+

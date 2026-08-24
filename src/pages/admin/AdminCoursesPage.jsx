@@ -41,6 +41,92 @@ export const AdminCoursesPage = () => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingCourse, setEditingCourse] = useState(null);
   const [previewCourse, setPreviewCourse] = useState(null);
+  const [managingUnitsCourse, setManagingUnitsCourse] = useState(null);
+
+  // Curriculum Units & Chapters Handlers
+  const handleAddUnit = () => {
+    if (!managingUnitsCourse) return;
+    const currentUnits = managingUnitsCourse.units || [];
+    const newUnitNum = currentUnits.length + 1;
+    const newUnit = {
+      id: `unit-${Date.now()}`,
+      unitNumber: newUnitNum,
+      title: `Unit ${newUnitNum}: New Unit Title`,
+      chapters: [
+        {
+          id: `chap-${Date.now()}-1`,
+          title: `Chapter 1: New Lesson Title`,
+          duration: '15:00',
+          youtubeUrl: 'https://www.youtube.com/embed/SqcY0GlETPk',
+          summary: 'Detailed chapter overview and summary notes.'
+        }
+      ]
+    };
+    setManagingUnitsCourse({
+      ...managingUnitsCourse,
+      units: [...currentUnits, newUnit]
+    });
+  };
+
+  const handleUpdateUnitTitle = (unitIdx, newTitle) => {
+    const updated = [...(managingUnitsCourse.units || [])];
+    updated[unitIdx] = { ...updated[unitIdx], title: newTitle };
+    setManagingUnitsCourse({ ...managingUnitsCourse, units: updated });
+  };
+
+  const handleDeleteUnit = (unitIdx) => {
+    const updated = (managingUnitsCourse.units || []).filter((_, idx) => idx !== unitIdx);
+    const reindexed = updated.map((u, idx) => ({ ...u, unitNumber: idx + 1 }));
+    setManagingUnitsCourse({ ...managingUnitsCourse, units: reindexed });
+  };
+
+  const handleAddChapter = (unitIdx) => {
+    const updated = [...(managingUnitsCourse.units || [])];
+    const unit = updated[unitIdx];
+    const currentChaps = unit.chapters || [];
+    const newChapNum = currentChaps.length + 1;
+    const newChap = {
+      id: `chap-${Date.now()}-${newChapNum}`,
+      title: `Chapter ${newChapNum}: New Lesson Title`,
+      duration: '12:30',
+      youtubeUrl: 'https://www.youtube.com/embed/SqcY0GlETPk',
+      summary: 'Lesson summary notes.'
+    };
+    updated[unitIdx] = { ...unit, chapters: [...currentChaps, newChap] };
+    setManagingUnitsCourse({ ...managingUnitsCourse, units: updated });
+  };
+
+  const handleUpdateChapter = (unitIdx, chapIdx, field, value) => {
+    const updated = [...(managingUnitsCourse.units || [])];
+    const unit = updated[unitIdx];
+    const chaps = [...(unit.chapters || [])];
+    chaps[chapIdx] = { ...chaps[chapIdx], [field]: value };
+    updated[unitIdx] = { ...unit, chapters: chaps };
+    setManagingUnitsCourse({ ...managingUnitsCourse, units: updated });
+  };
+
+  const handleDeleteChapter = (unitIdx, chapIdx) => {
+    const updated = [...(managingUnitsCourse.units || [])];
+    const unit = updated[unitIdx];
+    const chaps = (unit.chapters || []).filter((_, idx) => idx !== chapIdx);
+    updated[unitIdx] = { ...unit, chapters: chaps };
+    setManagingUnitsCourse({ ...managingUnitsCourse, units: updated });
+  };
+
+  const handleSaveCurriculum = (e) => {
+    e.preventDefault();
+    if (!managingUnitsCourse) return;
+    const totalLessons = (managingUnitsCourse.units || []).reduce(
+      (acc, u) => acc + (u.chapters ? u.chapters.length : 0),
+      0
+    );
+    updateCourse(managingUnitsCourse.id, {
+      units: managingUnitsCourse.units,
+      lessonsCount: totalLessons
+    });
+    setManagingUnitsCourse(null);
+    showToast('Course Units & Chapters saved successfully! 🎉', 'success');
+  };
 
   // Form State
   const [formData, setFormData] = useState({
@@ -289,7 +375,7 @@ export const AdminCoursesPage = () => {
 
       {/* Grid View Mode */}
       {viewMode === 'grid' ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6 sm:gap-8">
           {filteredCourses.map((c) => {
             const isDiscounted = c.originalPrice && c.originalPrice > c.price;
             const discountPercent = isDiscounted
@@ -299,98 +385,133 @@ export const AdminCoursesPage = () => {
             return (
               <div
                 key={c.id}
-                className="group relative rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden glow-card"
+                className="group relative rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/90 shadow-sm hover:shadow-2xl hover:border-indigo-500/40 hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden"
               >
-                {/* Thumbnail Container */}
-                <div className="relative h-48 w-full overflow-hidden bg-slate-900">
+                {/* Widescreen 16:9 Thumbnail Container */}
+                <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-950">
                   <img
                     src={c.thumbnail}
                     alt={c.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90 group-hover:opacity-100"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out opacity-90 group-hover:opacity-100"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
 
-                  {/* Badge & Category Overlay */}
-                  <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
-                    <span className="px-2.5 py-1 rounded-full bg-slate-950/70 backdrop-blur-md text-white text-[10px] font-bold border border-white/20">
-                      {c.category}
-                    </span>
-                    {c.badge && (
-                      <span className="px-2.5 py-1 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold shadow-xs flex items-center gap-1">
-                        <Sparkles className="w-3 h-3" /> {c.badge}
+                  {/* Top Bar Badges */}
+                  <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-1.5 pointer-events-none">
+                    <div className="flex flex-wrap items-center gap-1.5 pointer-events-auto">
+                      <span className="px-2.5 py-1 rounded-xl bg-slate-950/85 backdrop-blur-md text-white text-[10px] font-extrabold border border-white/20 whitespace-nowrap shadow-sm">
+                        {c.category}
                       </span>
-                    )}
+                      {c.badge && (
+                        <span className="px-2 py-1 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 text-[10px] font-black uppercase shadow-md flex items-center gap-1 whitespace-nowrap">
+                          <Sparkles className="w-3 h-3 shrink-0" />
+                          <span>{c.badge}</span>
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Status Toggle Button Overlay */}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        updateCourse(c.id, {
+                          status: c.status === 'Published' ? 'Draft' : 'Published'
+                        });
+                      }}
+                      className={`pointer-events-auto px-2.5 py-1 rounded-xl text-[10px] font-extrabold shadow-md backdrop-blur-md border transition-all hover:scale-105 whitespace-nowrap shrink-0 ${
+                        c.status === 'Published'
+                          ? 'bg-emerald-500/90 text-white border-emerald-400/40'
+                          : 'bg-amber-500/90 text-slate-950 border-amber-400/40'
+                      }`}
+                    >
+                      {c.status}
+                    </button>
                   </div>
 
-                  {/* Status Toggle Button Overlay */}
-                  <button
-                    onClick={() =>
-                      updateCourse(c.id, {
-                        status: c.status === 'Published' ? 'Draft' : 'Published'
-                      })
-                    }
-                    className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-bold shadow-md transition-transform hover:scale-105 ${
-                      c.status === 'Published'
-                        ? 'bg-emerald-500 text-white'
-                        : 'bg-amber-500 text-slate-950'
-                    }`}
-                  >
-                    {c.status}
-                  </button>
+                  {/* Bottom Rating & Instructor Overlay */}
+                  <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white text-xs">
+                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-950/80 backdrop-blur-md text-amber-400 text-xs font-bold border border-white/10 shadow-sm">
+                      <Star className="w-3.5 h-3.5 fill-amber-400" />
+                      <span>{c.rating || 4.8}</span>
+                      <span className="text-[10px] text-slate-400">({c.reviewsCount || 120})</span>
+                    </div>
 
-                  {/* Rating Badge */}
-                  <div className="absolute bottom-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-950/80 backdrop-blur-md text-amber-400 text-xs font-bold border border-white/10">
-                    <Star className="w-3.5 h-3.5 fill-amber-400" />
-                    <span>{c.rating || 4.8}</span>
-                    <span className="text-[10px] text-slate-400">({c.reviewsCount || 120})</span>
+                    <span className="px-2.5 py-1 rounded-xl bg-slate-950/80 backdrop-blur-md text-[11px] font-bold text-slate-300 border border-white/10 whitespace-nowrap">
+                      {c.level || 'All Levels'}
+                    </span>
                   </div>
                 </div>
 
-                {/* Card Details Body */}
-                <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-                  <div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 line-clamp-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                {/* Card Content Details Body */}
+                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
+                  {/* Instructor Avatar & Name Row */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <img
+                        src={c.instructorAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'}
+                        alt={c.instructor || 'Instructor'}
+                        className="w-6 h-6 rounded-full object-cover ring-2 ring-indigo-500/30 shrink-0"
+                      />
+                      <span className="text-xs font-bold text-slate-700 dark:text-slate-300 truncate">
+                        {c.instructor || 'Studycademy'}
+                      </span>
+                    </div>
+
+                    <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800/80 px-2.5 py-0.5 rounded-lg border border-slate-200/60 dark:border-slate-700/60 whitespace-nowrap shrink-0">
+                      {c.lessonsCount || 40} Lessons
+                    </span>
+                  </div>
+
+                  {/* Title & Subtitle */}
+                  <div className="space-y-1.5">
+                    <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100 line-clamp-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors leading-snug">
                       {c.title}
                     </h3>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
                       {c.subtitle || c.description}
                     </p>
                   </div>
 
                   {/* Stats Meta Row */}
-                  <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
-                    <div className="flex items-center gap-1.5">
-                      <Users className="w-3.5 h-3.5 text-indigo-500" />
-                      <span>{(c.studentsCount || 0).toLocaleString()} learners</span>
+                  <div className="grid grid-cols-2 gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
+                    <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/50 px-2.5 py-1.5 rounded-xl border border-slate-100 dark:border-slate-800 min-w-0">
+                      <Users className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                      <span className="truncate whitespace-nowrap">{(c.studentsCount || 0).toLocaleString()} Enrolled</span>
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-purple-500" />
-                      <span>{c.duration || '30h'}</span>
+                    <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/50 px-2.5 py-1.5 rounded-xl border border-slate-100 dark:border-slate-800 min-w-0">
+                      <Clock className="w-3.5 h-3.5 text-purple-500 shrink-0" />
+                      <span className="truncate whitespace-nowrap">{c.duration || '30h'}</span>
                     </div>
                   </div>
 
                   {/* Pricing & Actions Footer */}
-                  <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                    <div>
-                      <div className="flex items-baseline gap-1.5">
-                        <span className="text-lg font-black text-slate-900 dark:text-white">
-                          ₹{c.price.toLocaleString()}
-                        </span>
-                        {isDiscounted && (
-                          <span className="text-xs text-slate-400 line-through">
+                  <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      {isDiscounted && (
+                        <div className="flex items-center gap-1.5 text-[10px]">
+                          <span className="text-slate-400 line-through truncate">
                             ₹{c.originalPrice.toLocaleString()}
                           </span>
-                        )}
-                      </div>
-                      {isDiscounted && (
-                        <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-                          Save {discountPercent}% OFF
-                        </span>
+                          <span className="font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
+                            -{discountPercent}%
+                          </span>
+                        </div>
                       )}
+                      <span className="text-lg font-black text-slate-900 dark:text-white tracking-tight block truncate">
+                        ₹{c.price.toLocaleString()}
+                      </span>
                     </div>
 
-                    {/* Action Bar */}
-                    <div className="flex items-center gap-1.5">
+                    {/* Action Buttons Group */}
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        onClick={() => setManagingUnitsCourse(JSON.parse(JSON.stringify(c)))}
+                        className="p-2 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-600 dark:text-purple-400 transition-colors"
+                        title="Manage Units & Chapters"
+                      >
+                        <BookOpen className="w-4 h-4" />
+                      </button>
+
                       <button
                         onClick={() => setPreviewCourse(c)}
                         className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors"
@@ -477,6 +598,13 @@ export const AdminCoursesPage = () => {
                     </td>
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 shrink-0 whitespace-nowrap">
+                        <button
+                          onClick={() => setManagingUnitsCourse(JSON.parse(JSON.stringify(c)))}
+                          className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-purple-600 dark:text-purple-400 transition-all shadow-xs"
+                          title="Manage Units & Chapters"
+                        >
+                          <BookOpen className="w-3.5 h-3.5" />
+                        </button>
                         <button
                           onClick={() => setPreviewCourse(c)}
                           className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all shadow-xs"
@@ -770,6 +898,187 @@ export const AdminCoursesPage = () => {
               </button>
             </div>
           </div>
+        )}
+      </Modal>
+
+      {/* Manage Units & Chapters Modal */}
+      <Modal
+        isOpen={!!managingUnitsCourse}
+        onClose={() => setManagingUnitsCourse(null)}
+        title={`Manage Units & Chapters: ${managingUnitsCourse?.title || ''}`}
+      >
+        {managingUnitsCourse && (
+          <form onSubmit={handleSaveCurriculum} className="space-y-6 max-h-[80vh] overflow-y-auto pr-1">
+            <div className="flex items-center justify-between p-3 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800">
+              <div className="text-xs">
+                <span className="font-extrabold text-indigo-700 dark:text-indigo-300">
+                  Curriculum Architecture
+                </span>
+                <p className="text-[11px] text-slate-500">
+                  Organize units, chapters, duration, and individual YouTube video URLs for sequential unlocking.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleAddUnit}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-sm shrink-0"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add Unit</span>
+              </button>
+            </div>
+
+            {/* Units List */}
+            <div className="space-y-6">
+              {(!managingUnitsCourse.units || managingUnitsCourse.units.length === 0) ? (
+                <div className="text-center py-8 bg-slate-50 dark:bg-slate-800/40 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
+                  <p className="text-xs text-slate-500 font-semibold mb-2">No units configured for this course yet.</p>
+                  <button
+                    type="button"
+                    onClick={handleAddUnit}
+                    className="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold"
+                  >
+                    + Create First Unit
+                  </button>
+                </div>
+              ) : (
+                managingUnitsCourse.units.map((unit, uIdx) => (
+                  <div
+                    key={unit.id || uIdx}
+                    className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-4"
+                  >
+                    {/* Unit Header */}
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2 flex-1">
+                        <span className="w-7 h-7 rounded-lg bg-indigo-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0">
+                          U{uIdx + 1}
+                        </span>
+                        <input
+                          type="text"
+                          required
+                          value={unit.title}
+                          onChange={(e) => handleUpdateUnitTitle(uIdx, e.target.value)}
+                          placeholder="e.g. Unit 1: Modern JavaScript Fundamentals"
+                          className="w-full p-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
+                        />
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteUnit(uIdx)}
+                        className="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 transition-colors shrink-0"
+                        title="Delete Unit"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+
+                    {/* Chapters List */}
+                    <div className="space-y-3 pl-2 sm:pl-4 border-l-2 border-indigo-500/30">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                          Unit Chapters ({unit.chapters ? unit.chapters.length : 0})
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleAddChapter(uIdx)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-[11px] font-bold transition-colors"
+                        >
+                          <Plus className="w-3 h-3" /> Add Chapter
+                        </button>
+                      </div>
+
+                      {unit.chapters &&
+                        unit.chapters.map((chap, cIdx) => (
+                          <div
+                            key={chap.id || cIdx}
+                            className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-2.5 shadow-xs"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[10px] font-extrabold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded border border-indigo-200 dark:border-indigo-800 shrink-0">
+                                Ch {cIdx + 1}
+                              </span>
+
+                              <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <input
+                                  type="text"
+                                  required
+                                  placeholder="Chapter Title"
+                                  value={chap.title}
+                                  onChange={(e) => handleUpdateChapter(uIdx, cIdx, 'title', e.target.value)}
+                                  className="sm:col-span-2 p-1.5 rounded-lg text-xs font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
+                                />
+                                <input
+                                  type="text"
+                                  placeholder="Duration (e.g. 15:30)"
+                                  value={chap.duration}
+                                  onChange={(e) => handleUpdateChapter(uIdx, cIdx, 'duration', e.target.value)}
+                                  className="p-1.5 rounded-lg text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
+                                />
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteChapter(uIdx, cIdx)}
+                                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 transition-colors shrink-0"
+                                title="Remove Chapter"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+
+                            {/* YouTube URL & Summary Input */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                              <input
+                                type="text"
+                                placeholder="YouTube Video URL (e.g. https://www.youtube.com/watch?v=...)"
+                                value={chap.youtubeUrl}
+                                onChange={(e) => handleUpdateChapter(uIdx, cIdx, 'youtubeUrl', e.target.value)}
+                                className="p-1.5 rounded-lg text-[11px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
+                              />
+                              <input
+                                type="text"
+                                placeholder="Chapter Summary / Notes"
+                                value={chap.summary}
+                                onChange={(e) => handleUpdateChapter(uIdx, cIdx, 'summary', e.target.value)}
+                                className="p-1.5 rounded-lg text-[11px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
+                              />
+                            </div>
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Bottom Actions */}
+            <div className="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-slate-800">
+              <button
+                type="button"
+                onClick={handleAddUnit}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold transition-all"
+              >
+                <Plus className="w-3.5 h-3.5" /> Add Another Unit
+              </button>
+
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setManagingUnitsCourse(null)}
+                  className="px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-md transition-all"
+                >
+                  Save Units & Chapters
+                </button>
+              </div>
+            </div>
+          </form>
         )}
       </Modal>
     </div>

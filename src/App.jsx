@@ -5,11 +5,12 @@ import { AppProvider } from './context/AppContext';
 import { AppLayout } from './components/layout/AppLayout';
 
 // User Pages
+import { UserDashboardPage } from './pages/user/UserDashboardPage';
 import { CourseCatalogPage } from './pages/user/CourseCatalogPage';
 import { CourseDetailPage } from './pages/user/CourseDetailPage';
+// import { ChapterPlayerPage } from './pages/user/ChapterPlayerPage';
 import { CouponPage } from './pages/user/CouponPage';
 import { ReferEarnPage } from './pages/user/ReferEarnPage';
-// import { UserDetailsPage } from './pages/user/UserDetailsPage';
 import { PaymentDetailsPage } from './pages/user/PaymentDetailsPage';
 import { ProfilePage } from './pages/user/ProfilePage';
 import { ChangePasswordPage } from './pages/user/ChangePasswordPage';
@@ -29,19 +30,20 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<AppLayout />}>
-              {/* Default Redirect to User Courses */}
-              <Route index element={<Navigate to="/courses" replace />} />
+              {/* Default Redirect to User Dashboard */}
+              <Route index element={<Navigate to="/dashboard" replace />} />
 
               {/* User Panel Routes */}
+              <Route path="dashboard" element={<UserDashboardPage />} />
               <Route path="courses" element={<CourseCatalogPage />} />
               <Route path="courses/:id" element={<CourseDetailPage />} />
+              {/* <Route path="courses/:id/chapters/:chapterId" element={<ChapterPlayerPage />} /> */}
               <Route path="coupons" element={<CouponPage />} />
               <Route path="refer-earn" element={<ReferEarnPage />} />
-              {/* <Route path="user-details" element={<UserDetailsPage />} /> */}
               <Route path="payment-details" element={<PaymentDetailsPage />} />
               <Route path="profile" element={<ProfilePage />} />
-              {/* <Route path="change-password" element={<ChangePasswordPage />} />
-              <Route path="logout" element={<LogoutPage />} /> */}
+              <Route path="change-password" element={<ChangePasswordPage />} />
+              <Route path="logout" element={<LogoutPage />} />
 
               {/* Admin Panel Routes */}
               <Route path="admin" element={<Navigate to="/admin/dashboard" replace />} />

@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { User, Mail, Phone, FileText, Camera, Check, Award, BookOpen, Sparkles, Shield, Star } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { User, Mail, Phone, FileText, Camera, Check, Award, BookOpen, Sparkles, Shield, Star, Clock, PlayCircle } from 'lucide-react';
 
 export const ProfilePage = () => {
   const { currentUser, updateProfile, courses } = useApp();
+  const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
     name: currentUser.name || '',
@@ -85,6 +87,96 @@ export const ProfilePage = () => {
             );
           })}
         </div>
+      </div>
+
+      {/* My Enrolled Courses Cards */}
+      <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+            <BookOpen className="w-5 h-5 text-indigo-500" /> Enrolled Learning Programs
+          </h3>
+          <span className="text-xs font-semibold text-slate-500 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full border border-slate-200/60 dark:border-slate-700/60">
+            {enrolledCourses.length} Active Courses
+          </span>
+        </div>
+
+        {enrolledCourses.length === 0 ? (
+          <div className="text-center py-8 text-slate-500 text-xs">
+            No active courses enrolled yet. Explore the catalog to start learning!
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            {enrolledCourses.map((course) => {
+              const progress = course.progress || 45;
+
+              return (
+                <div
+                  key={course.id}
+                  onClick={() => navigate(`/courses/${course.id}`)}
+                  className="group relative flex flex-col bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800/90 overflow-hidden shadow-sm hover:shadow-xl hover:border-indigo-500/40 hover:-translate-y-1 transition-all duration-300 cursor-pointer"
+                >
+                  {/* Thumbnail 16:9 Header */}
+                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-950">
+                    <img
+                      src={course.thumbnail}
+                      alt={course.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out opacity-95 group-hover:opacity-100"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
+
+                    <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
+                      <span className="px-3 py-1 rounded-xl bg-slate-950/80 backdrop-blur-md text-[11px] font-extrabold text-indigo-300 border border-white/15 shadow-sm">
+                        {course.category}
+                      </span>
+                      {course.badge && (
+                        <span className="px-2.5 py-1 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 text-[10px] font-black uppercase tracking-wider shadow-md flex items-center gap-1">
+                          <Sparkles className="w-3 h-3" />
+                          <span>{course.badge}</span>
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Card Body */}
+                  <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
+                    <div className="space-y-1">
+                      <h4 className="text-sm font-extrabold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-1">
+                        {course.title}
+                      </h4>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">
+                        Instructor: {course.instructor}
+                      </p>
+                    </div>
+
+                    {/* Progress Bar */}
+                    <div className="space-y-1.5 p-2.5 rounded-xl bg-emerald-500/10 dark:bg-emerald-950/40 border border-emerald-500/20">
+                      <div className="flex items-center justify-between text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                        <span>Course Progress</span>
+                        <span>{progress}%</span>
+                      </div>
+                      <div className="w-full h-1.5 bg-emerald-200 dark:bg-emerald-900/50 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500"
+                          style={{ width: `${progress}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate(`/courses/${course.id}`);
+                      }}
+                      className="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-all"
+                    >
+                      <PlayCircle className="w-3.5 h-3.5" /> Continue Learning
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
