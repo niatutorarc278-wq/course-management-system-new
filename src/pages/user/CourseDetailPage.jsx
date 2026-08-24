@@ -67,7 +67,7 @@ export const CourseDetailPage = () => {
       showToast(`🔒 Locked! Complete "${prevChap ? prevChap.title : 'previous chapter'}" first to unlock.`, 'error');
       return;
     }
-    // navigate(`/courses/${course.id}/chapters/${chap.id}`);
+    navigate(`/courses/${course.id}/chapters/${chap.id}`);
   };
 
   // Find first unlocked chapter or default to chapter 1

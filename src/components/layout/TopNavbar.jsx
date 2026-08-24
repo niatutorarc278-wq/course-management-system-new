@@ -192,7 +192,8 @@ export const TopNavbar = ({ onToggleSidebar }) => {
             )}
           </button>
 
-          {/* Notifications Bell Dropdown */}
+          {/* NOTIFICATIONS TEMPORARILY DISABLED: Uncomment block below to re-enable notifications bell dropdown */}
+          {/*
           <div className="relative" ref={notifRef}>
             <button
               onClick={() => {
@@ -211,10 +212,8 @@ export const TopNavbar = ({ onToggleSidebar }) => {
               )}
             </button>
 
-            {/* Notifications Panel Window */}
             {notifOpen && (
               <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/90 dark:border-slate-800 py-3 z-50 animate-fade-in overflow-hidden">
-                {/* Header */}
                 <div className="px-4 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
@@ -247,7 +246,6 @@ export const TopNavbar = ({ onToggleSidebar }) => {
                   )}
                 </div>
 
-                {/* Category Filter Tabs */}
                 <div className="px-3 py-2 bg-slate-50/70 dark:bg-slate-950/40 border-b border-slate-100 dark:border-slate-800 flex items-center gap-1 overflow-x-auto text-[11px] font-bold scrollbar-none">
                   {[
                     { id: 'all', label: 'All', count: audienceNotifications.length },
@@ -269,7 +267,6 @@ export const TopNavbar = ({ onToggleSidebar }) => {
                   ))}
                 </div>
 
-                {/* Notification Items List */}
                 <div className="max-h-80 sm:max-h-96 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/60">
                   {filteredNotifications.length === 0 ? (
                     <div className="p-8 text-center space-y-2">
@@ -324,7 +321,6 @@ export const TopNavbar = ({ onToggleSidebar }) => {
                           )}
                         </div>
 
-                        {/* Unread indicator dot & dismiss button */}
                         <div className="absolute right-3 top-3.5 flex items-center gap-1">
                           {!notif.read && (
                             <span className="w-2 h-2 rounded-full bg-indigo-600 dark:bg-indigo-400" />
@@ -345,7 +341,6 @@ export const TopNavbar = ({ onToggleSidebar }) => {
                   )}
                 </div>
 
-                {/* Footer Controls */}
                 {notifications.length > 0 && (
                   <div className="p-2.5 bg-slate-50/80 dark:bg-slate-950/60 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
                     <span className="text-slate-400 font-medium px-2">
@@ -364,6 +359,7 @@ export const TopNavbar = ({ onToggleSidebar }) => {
               </div>
             )}
           </div>
+          */}
 
           {/* Profile Dropdown */}
           <div className="relative" ref={profileRef}>
